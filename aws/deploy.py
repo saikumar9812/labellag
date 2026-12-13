@@ -79,11 +79,11 @@ def up() -> None:
 
     trust = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"Service": "sagemaker.amazonaws.com"}, "Action": "sts:AssumeRole"}]}
     try:
+        iam.get_role(RoleName=role_name)
+    except iam.exceptions.NoSuchEntityException:
         iam.create_role(RoleName=role_name, AssumeRolePolicyDocument=json.dumps(trust), Description="labellag SageMaker Processing job")
+        iam.put_role_policy(RoleName=role_name, PolicyName=f"{NAME}-least-privilege", PolicyDocument=json.dumps(role_policy()))
         time.sleep(10)
-    except iam.exceptions.EntityAlreadyExistsException:
-        pass
-    iam.put_role_policy(RoleName=role_name, PolicyName=f"{NAME}-least-privilege", PolicyDocument=json.dumps(role_policy()))
 
     topic = sns.create_topic(Name=f"{NAME}-alerts")["TopicArn"]
     cw.put_metric_alarm(
@@ -118,7 +118,7 @@ def run() -> None:
         RoleArn=role_arn,
         AppSpecification={"ImageUri": IMAGE, "ContainerEntrypoint": ["python3", "/opt/ml/processing/code/monitor.py"]},
         ProcessingResources={"ClusterConfig": {"InstanceCount": 1, "InstanceType": INSTANCE, "VolumeSizeInGB": 5}},
-        StoppingCondition={"MaxRuntimeInSeconds": 1800},
+        StoppingCondition={"MaxRuntimeInSeconds": 900},
         ProcessingInputs=[
             s3_input("code", "code", "/opt/ml/processing/code"),
             s3_input("reference", "input/reference", "/opt/ml/processing/input/reference"),
@@ -158,6 +158,10 @@ def down() -> None:
         iam.delete_role(RoleName=role_name)
     except iam.exceptions.NoSuchEntityException:
         pass
+    except ClientError as e:
+        if e.response["Error"]["Code"] != "AccessDenied":
+            raise
+        print(f"kept IAM role {role_name}: deleting roles needs an admin")
     try:
         bucket_res = session.resource("s3").Bucket(bucket)
         bucket_res.objects.all().delete()
