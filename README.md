@@ -4,7 +4,7 @@
 
 Most teams find out their model got worse a month late. The labels land, someone runs a report, and by then the damage is done.
 
-Drift alarms don't fix that. They tell you the data changed. They don't tell you whether accuracy dropped, and those are not the same thing. In our taxi backtest the drift alarm stayed red for 20 months while accuracy sat within a few points of normal.
+Drift alarms don't fix that. They tell you the data changed. They don't tell you whether accuracy dropped, and those are not the same thing. In my taxi backtest the drift alarm stayed red for 20 months while accuracy sat within a few points of normal.
 
 labellag estimates the accuracy number itself, from unlabeled traffic. When COVID hit, it caught the drop 46 days before the labels did.
 
@@ -14,7 +14,7 @@ Read the story: [Part 1, Drift alarms aren't accuracy alarms](https://medium.com
 
 ## The test: 30 months of real traffic, COVID included
 
-We trained a model to predict whether a NYC green-taxi ride tips at least 20%. Trained on January to March 2019, then left alone until December 2021. Every month the estimators saw only the features and the model's scores. The labels were used afterwards, to grade them.
+I trained a model to predict whether a NYC green-taxi ride tips at least 20%. Trained on January to March 2019, then left alone until December 2021. Every month the estimators saw only the features and the model's scores. The labels were used afterwards, to grade them.
 
 Error against the real monthly accuracy, in percentage points. Lower is better.
 
@@ -43,7 +43,7 @@ Now the labelled view. If labels land 30 days after the month closes, the first 
 
 ## Same result, nine different ways
 
-One dataset proves little, so we kept going. Two taxi fleets with different riders (green cabs in the outer boroughs, yellow cabs in Manhattan and at the airports), three model families, and a 3-class task: 210 model-months.
+One dataset proves little, so I kept going. Two taxi fleets with different riders (green cabs in the outer boroughs, yellow cabs in Manhattan and at the airports), three model families, and a 3-class task: 210 model-months.
 
 | Setting | No monitoring | CBPE | ATC | Importance weighting |
 |---|---|---|---|---|
@@ -55,7 +55,7 @@ One dataset proves little, so we kept going. Two taxi fleets with different ride
 | Yellow, random forest | 1.0 | **0.8** | 1.4 | 1.0 |
 | Green, 3-class tip bucket | 7.8 | 5.0 | **4.1** | 5.1 |
 
-Then we left taxis behind: hourly bike-sharing demand in Washington DC and half-hourly electricity prices in New South Wales. Importance weighting beat "no monitoring" there too, 3.5 vs 3.7 and 6.4 vs 6.5 points.
+Then I left taxis behind: hourly bike-sharing demand in Washington DC and half-hourly electricity prices in New South Wales. Importance weighting beat "no monitoring" there too, 3.5 vs 3.7 and 6.4 vs 6.5 points.
 
 That's **9 settings across 3 domains, and importance weighting won against doing nothing in every one.** Use it as the default. Add ATC when you care about catching shocks fast.
 
