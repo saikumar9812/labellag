@@ -39,6 +39,7 @@ def main() -> None:
 
     OUTPUT.mkdir(parents=True, exist_ok=True)
     (OUTPUT / "estimates.json").write_text(json.dumps(results, indent=2))
+    (OUTPUT / "summary.json").write_text(json.dumps({"latest": results[-1]}))
 
     latest = results[-1]
     if os.environ.get("LABELLAG_PUBLISH", "1") == "0":

@@ -1,0 +1,272 @@
+[
+  {
+    "month": "2019-07",
+    "n": 30000,
+    "constant": 0.7431,
+    "cbpe": 0.737,
+    "atc": 0.7412,
+    "importance": 0.7393,
+    "domain_auc": 0.5615
+  },
+  {
+    "month": "2019-08",
+    "n": 30000,
+    "constant": 0.7431,
+    "cbpe": 0.7291,
+    "atc": 0.7267,
+    "importance": 0.7305,
+    "domain_auc": 0.5717
+  },
+  {
+    "month": "2019-09",
+    "n": 30000,
+    "constant": 0.7431,
+    "cbpe": 0.7233,
+    "atc": 0.7127,
+    "importance": 0.731,
+    "domain_auc": 0.5609
+  },
+  {
+    "month": "2019-10",
+    "n": 30000,
+    "constant": 0.7431,
+    "cbpe": 0.7199,
+    "atc": 0.7106,
+    "importance": 0.731,
+    "domain_auc": 0.571
+  },
+  {
+    "month": "2019-11",
+    "n": 30000,
+    "constant": 0.7431,
+    "cbpe": 0.7183,
+    "atc": 0.7157,
+    "importance": 0.7273,
+    "domain_auc": 0.5855
+  },
+  {
+    "month": "2019-12",
+    "n": 30000,
+    "constant": 0.7431,
+    "cbpe": 0.7145,
+    "atc": 0.704,
+    "importance": 0.7259,
+    "domain_auc": 0.5962
+  },
+  {
+    "month": "2020-01",
+    "n": 30000,
+    "constant": 0.7431,
+    "cbpe": 0.7172,
+    "atc": 0.7191,
+    "importance": 0.7247,
+    "domain_auc": 0.6262
+  },
+  {
+    "month": "2020-02",
+    "n": 30000,
+    "constant": 0.7431,
+    "cbpe": 0.7148,
+    "atc": 0.7125,
+    "importance": 0.7229,
+    "domain_auc": 0.6152
+  },
+  {
+    "month": "2020-03",
+    "n": 30000,
+    "constant": 0.7431,
+    "cbpe": 0.7126,
+    "atc": 0.7001,
+    "importance": 0.7224,
+    "domain_auc": 0.6387
+  },
+  {
+    "month": "2020-04",
+    "n": 11018,
+    "constant": 0.7431,
+    "cbpe": 0.7207,
+    "atc": 0.6798,
+    "importance": 0.7003,
+    "domain_auc": 0.8851
+  },
+  {
+    "month": "2020-05",
+    "n": 13965,
+    "constant": 0.7431,
+    "cbpe": 0.7141,
+    "atc": 0.6618,
+    "importance": 0.6971,
+    "domain_auc": 0.8468
+  },
+  {
+    "month": "2020-06",
+    "n": 17910,
+    "constant": 0.7431,
+    "cbpe": 0.7133,
+    "atc": 0.6564,
+    "importance": 0.7041,
+    "domain_auc": 0.8108
+  },
+  {
+    "month": "2020-07",
+    "n": 20227,
+    "constant": 0.7431,
+    "cbpe": 0.7138,
+    "atc": 0.6615,
+    "importance": 0.7062,
+    "domain_auc": 0.8018
+  },
+  {
+    "month": "2020-08",
+    "n": 22405,
+    "constant": 0.7431,
+    "cbpe": 0.7114,
+    "atc": 0.6565,
+    "importance": 0.7063,
+    "domain_auc": 0.7708
+  },
+  {
+    "month": "2020-09",
+    "n": 24572,
+    "constant": 0.7431,
+    "cbpe": 0.7099,
+    "atc": 0.6612,
+    "importance": 0.7094,
+    "domain_auc": 0.7622
+  },
+  {
+    "month": "2020-10",
+    "n": 27284,
+    "constant": 0.7431,
+    "cbpe": 0.7068,
+    "atc": 0.6591,
+    "importance": 0.7044,
+    "domain_auc": 0.7572
+  },
+  {
+    "month": "2020-11",
+    "n": 26192,
+    "constant": 0.7431,
+    "cbpe": 0.7065,
+    "atc": 0.6592,
+    "importance": 0.7041,
+    "domain_auc": 0.7653
+  },
+  {
+    "month": "2020-12",
+    "n": 25156,
+    "constant": 0.7431,
+    "cbpe": 0.713,
+    "atc": 0.6658,
+    "importance": 0.7148,
+    "domain_auc": 0.7729
+  },
+  {
+    "month": "2021-01",
+    "n": 22721,
+    "constant": 0.7431,
+    "cbpe": 0.717,
+    "atc": 0.6852,
+    "importance": 0.7112,
+    "domain_auc": 0.7975
+  },
+  {
+    "month": "2021-02",
+    "n": 20521,
+    "constant": 0.7431,
+    "cbpe": 0.7165,
+    "atc": 0.6745,
+    "importance": 0.7105,
+    "domain_auc": 0.7847
+  },
+  {
+    "month": "2021-03",
+    "n": 23902,
+    "constant": 0.7431,
+    "cbpe": 0.7212,
+    "atc": 0.6832,
+    "importance": 0.7138,
+    "domain_auc": 0.782
+  },
+  {
+    "month": "2021-04",
+    "n": 24546,
+    "constant": 0.7431,
+    "cbpe": 0.7221,
+    "atc": 0.6875,
+    "importance": 0.7168,
+    "domain_auc": 0.7816
+  },
+  {
+    "month": "2021-05",
+    "n": 27635,
+    "constant": 0.7431,
+    "cbpe": 0.7179,
+    "atc": 0.6882,
+    "importance": 0.7146,
+    "domain_auc": 0.7723
+  },
+  {
+    "month": "2021-06",
+    "n": 29507,
+    "constant": 0.7431,
+    "cbpe": 0.715,
+    "atc": 0.6861,
+    "importance": 0.7103,
+    "domain_auc": 0.757
+  },
+  {
+    "month": "2021-07",
+    "n": 27574,
+    "constant": 0.7431,
+    "cbpe": 0.7181,
+    "atc": 0.6952,
+    "importance": 0.7146,
+    "domain_auc": 0.7559
+  },
+  {
+    "month": "2021-08",
+    "n": 27901,
+    "constant": 0.7431,
+    "cbpe": 0.7172,
+    "atc": 0.6949,
+    "importance": 0.7165,
+    "domain_auc": 0.7603
+  },
+  {
+    "month": "2021-09",
+    "n": 30000,
+    "constant": 0.7431,
+    "cbpe": 0.7125,
+    "atc": 0.6804,
+    "importance": 0.7085,
+    "domain_auc": 0.7384
+  },
+  {
+    "month": "2021-10",
+    "n": 30000,
+    "constant": 0.7431,
+    "cbpe": 0.7108,
+    "atc": 0.685,
+    "importance": 0.7118,
+    "domain_auc": 0.7242
+  },
+  {
+    "month": "2021-11",
+    "n": 30000,
+    "constant": 0.7431,
+    "cbpe": 0.7123,
+    "atc": 0.692,
+    "importance": 0.715,
+    "domain_auc": 0.7304
+  },
+  {
+    "month": "2021-12",
+    "n": 30000,
+    "constant": 0.7431,
+    "cbpe": 0.7137,
+    "atc": 0.6927,
+    "importance": 0.7135,
+    "domain_auc": 0.7307
+  }
+]
