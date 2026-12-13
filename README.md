@@ -62,9 +62,27 @@ python experiments/nyc_green_taxi/run_backtest.py
 python experiments/nyc_green_taxi/plot_results.py
 ```
 
+## On AWS: a pennies-per-month replacement for Model Monitor
+
+SageMaker Model Monitor is [no longer open to new customers](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-availability-change.html). `aws/` runs `labellag` as a plain SageMaker Processing job instead:
+
+- `aws/prepare_inputs.py` writes the labelled reference window and each production month **without labels** (features + model score only).
+- `aws/job/monitor.py` runs in the stock scikit-learn container on `ml.t3.medium` ($0.05/hour), writes `estimates.json`, and publishes `labellag/EstimatedAccuracy` (per estimator) and `labellag/DriftDomainAUC` to CloudWatch.
+- `aws/deploy.py up` creates a private S3 bucket (30-day expiry), a least-privilege IAM role, an SNS topic and a CloudWatch alarm on estimated accuracy. `run` starts one job and prints its cost; `down` deletes everything.
+
+```bash
+pip install boto3 "botocore[crt]"
+python aws/prepare_inputs.py
+python aws/deploy.py up
+python aws/deploy.py run
+python aws/deploy.py down
+```
+
+Nothing stays running between jobs: no endpoint, no notebook, no monitoring schedule.
+
 ## Roadmap
 
-- SageMaker integration: run the monthly estimate as a pipeline step and trigger retraining only when *estimated accuracy* drops, not on raw drift.
+- EventBridge Scheduler trigger for the monthly job, and retraining only when *estimated accuracy* drops.
 - Regime-aware ensemble (ATC for sudden shocks, importance weighting for slow drift).
 - Regression support (direct loss estimation).
 
