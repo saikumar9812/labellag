@@ -16,14 +16,13 @@ Read the story: [Part 1, Drift alarms aren't accuracy alarms](https://medium.com
 
 ## Why I built it
 
-The question keeps coming up wherever ML runs in production:
+I'm not the only one asking. One r/MachineLearning thread puts it bluntly: [data drift is not a good indicator of model performance](https://www.reddit.com/r/MachineLearning/comments/13xf9h8/d_data_drift_is_not_a_good_indicator_of_model/). Over on r/mlops it's [model performance in production](https://www.reddit.com/r/mlops/comments/15z3bfo/model_performance_in_production/) and [your model is failing and your dashboards look fine](https://www.reddit.com/r/mlops/comments/1wntjzy/your_model_is_failing_and_your_dashboards_look/).
 
-- r/MachineLearning: [Data drift is not a good indicator of model performance](https://www.reddit.com/r/MachineLearning/comments/13xf9h8/d_data_drift_is_not_a_good_indicator_of_model/)
-- r/mlops: [Model Performance in Production](https://www.reddit.com/r/mlops/comments/15z3bfo/model_performance_in_production/)
-- r/mlops: [Your model is failing and your dashboards look fine](https://www.reddit.com/r/mlops/comments/1wntjzy/your_model_is_failing_and_your_dashboards_look/)
-- AWS: [SageMaker Model Monitor is no longer open to new customers](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-availability-change.html)
+Same worry, every time. How do you know the model is wrong before the labels tell you?
 
-labellag is my answer: measure the accuracy you care about, not just the drift, and do it before the labels show up.
+And on AWS the usual answer just went away: [SageMaker Model Monitor is closed to new customers](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-availability-change.html).
+
+So I built the thing I wanted. Watch the accuracy, not the drift. Know it before the labels land.
 
 ## Ship it to a new state
 
