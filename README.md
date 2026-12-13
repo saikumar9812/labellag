@@ -1,43 +1,49 @@
 # labellag
 
-Estimate a production model's accuracy **before the labels arrive**.
+**Know your model's accuracy before the labels show up.**
 
-Ground truth often shows up weeks or months after a prediction (tips, chargebacks, churn, returns). Until then, drift alarms tell you *that* the inputs changed, not *whether accuracy dropped*. `labellag` estimates the accuracy itself from unlabeled production traffic, and backtests each method against what the labels later revealed.
+Most teams find out their model got worse a month late. The labels land, someone runs a report, and by then the damage is done.
+
+Drift alarms don't fix that. They tell you the data changed. They don't tell you whether accuracy dropped, and those are not the same thing. In our taxi backtest the drift alarm stayed red for 20 months while accuracy sat within a few points of normal.
+
+labellag estimates the accuracy number itself, from unlabeled traffic. When COVID hit, it caught the drop 46 days before the labels did.
 
 ![Estimated vs. actual accuracy](results/accuracy_vs_estimates.png)
 
-Write-ups on Medium: [Part 1, Drift alarms aren't accuracy alarms](https://medium.com/@saikumar98125/drift-alarms-arent-accuracy-alarms-9a3d1adc6eb3) · [Part 2, A SageMaker Model Monitor replacement for under a cent a run](https://medium.com/@saikumar98125/a-sagemaker-model-monitor-replacement-for-under-a-cent-a-run-6c03c800cec0).
+Read the story: [Part 1, Drift alarms aren't accuracy alarms](https://medium.com/@saikumar98125/drift-alarms-arent-accuracy-alarms-9a3d1adc6eb3) and [Part 2, A SageMaker Model Monitor replacement for under a cent a run](https://medium.com/@saikumar98125/a-sagemaker-model-monitor-replacement-for-under-a-cent-a-run-6c03c800cec0).
 
-## Results: 30 months of real drift, including COVID-19
+## The test: 30 months of real traffic, COVID included
 
-A gradient-boosted classifier predicts whether a NYC green-taxi card payment tips at least 20%. It is trained on Jan–Mar 2019, calibrated on Apr–Jun 2019, then left alone from Jul 2019 to Dec 2021. Each month, the estimators see only that month's features and model scores; the labels are used afterwards to grade them.
+We trained a model to predict whether a NYC green-taxi ride tips at least 20%. Trained on January to March 2019, then left alone until December 2021. Every month the estimators saw only the features and the model's scores. The labels were used afterwards, to grade them.
 
-Mean absolute error vs. actual monthly accuracy, in percentage points (lower is better):
+Error against the real monthly accuracy, in percentage points. Lower is better.
 
 | Period | No monitoring | CBPE | ATC | Importance weighting |
 |---|---|---|---|---|
 | All 30 months | 4.0 | 1.4 | 1.8 | **1.3** |
-| Pre-COVID (Jul 2019 – Feb 2020) | 2.8 | 0.6 | **0.6** | 1.4 |
-| COVID shock (Mar – Jun 2020) | 6.6 | 3.8 | **0.9** | 2.9 |
-| Recovery (Jul 2020 – Dec 2021) | 4.0 | 1.2 | 2.5 | **0.9** |
+| Before COVID (Jul 2019 to Feb 2020) | 2.8 | 0.6 | **0.6** | 1.4 |
+| COVID shock (Mar to Jun 2020) | 6.6 | 3.8 | **0.9** | 2.9 |
+| Recovery (Jul 2020 to Dec 2021) | 4.0 | 1.2 | 2.5 | **0.9** |
 
-What the backtest shows:
+Any estimator beats guessing. Over the full run, each one cut the error by 2 to 3 times.
 
-- **Every label-free estimator beats doing nothing by 2-3x** over the full period.
-- **Each estimator has a specialty.** ATC tracked the COVID collapse almost exactly (April 2020: estimated 68.0%, actual 67.8%). Importance weighting tracked the 18-month recovery within about a point. CBPE and ATC were sharpest during the slow pre-COVID drift, at 0.6 points.
-- **Drift alarms are not accuracy alarms.** The domain-classifier AUC jumped to 0.88 in April 2020 and stayed above 0.72 through 2021, while accuracy was back within a few points of its reference. A team paging on drift would have been paged for 20 months.
+Each one also has a specialty. ATC nailed the collapse: in April 2020 it said 68.0%, the truth was 67.8%. Importance weighting tracked the long recovery within about a point. For slow, quiet drift, CBPE and ATC were sharpest at 0.6 points.
 
-Full monthly numbers: [`results/backtest_nyc_green_taxi.csv`](results/backtest_nyc_green_taxi.csv).
+And drift alarms? The drift score jumped to 0.88 in April 2020 and never came back below 0.72. Page on drift and you get paged for 20 months straight.
 
-## Early warning: 46 days ahead of the labels
+Monthly numbers: [`results/backtest_nyc_green_taxi.csv`](results/backtest_nyc_green_taxi.csv).
 
-Run weekly instead of monthly, labellag flagged the COVID accuracy drop **46 days before the labels could have**. ATC's estimate crossed a 70% accuracy threshold in the week ending **15 March 2020** (estimated 69.3%, actual 69.0% that week). With labels landing 30 days after month end, March's labelled report, the first to show accuracy below 70%, would have arrived on 30 April. Importance weighting raised the same flag 32 days early.
+## 46 days ahead of the labels
 
-Reproduce: `python experiments/lead_time.py` (weekly numbers in [`results/lead_time_weekly.csv`](results/lead_time_weekly.csv)).
+Run it weekly and it gets better. ATC dropped below a 70% accuracy line in the week ending **15 March 2020**. It said 69.3%; the truth that week was 69.0%.
 
-## How robust is this?
+Now the labelled view. If labels land 30 days after the month closes, the first report showing accuracy under 70% arrives on 30 April. That's **46 days later**. Importance weighting raised the same flag 32 days early.
 
-The same 30-month backtest, repeated across two taxi fleets with different riders and tipping habits (NYC green cabs in the outer boroughs, NYC yellow cabs in Manhattan and at the airports), three model families, and a 3-class task. That is 7 settings and 210 model-months. Mean absolute error vs. actual monthly accuracy, in percentage points:
+`python experiments/lead_time.py` reproduces it. Weekly numbers: [`results/lead_time_weekly.csv`](results/lead_time_weekly.csv).
+
+## Same result, nine different ways
+
+One dataset proves little, so we kept going. Two taxi fleets with different riders (green cabs in the outer boroughs, yellow cabs in Manhattan and at the airports), three model families, and a 3-class task: 210 model-months.
 
 | Setting | No monitoring | CBPE | ATC | Importance weighting |
 |---|---|---|---|---|
@@ -49,27 +55,24 @@ The same 30-month backtest, repeated across two taxi fleets with different rider
 | Yellow, random forest | 1.0 | **0.8** | 1.4 | 1.0 |
 | Green, 3-class tip bucket | 7.8 | 5.0 | **4.1** | 5.1 |
 
-- **Importance weighting beat "no monitoring" in all 7 settings and was never the worst method.** It is the safe default.
-- **ATC is the fastest shock detector**: it tracked the COVID collapse best for gradient boosting (0.9 points) and for the 3-class task. Pair it with importance weighting for steady-state tracking.
-- **On stable traffic the estimates match reality**: on yellow cabs, CBPE tracked monthly accuracy within 0.8 points.
-- **Works beyond binary**: on a 3-class tip bucket, the best estimator cut the monitoring error from 7.8 to 4.1 points.
+Then we left taxis behind: hourly bike-sharing demand in Washington DC and half-hourly electricity prices in New South Wales. Importance weighting beat "no monitoring" there too, 3.5 vs 3.7 and 6.4 vs 6.5 points.
 
-- **Beyond taxis, the same holds.** On hourly bike-sharing demand in Washington DC (18 months) and half-hourly electricity prices in New South Wales (27 periods), importance weighting again beat "no monitoring": 3.5 vs 3.7 and 6.4 vs 6.5 points. That makes **9 out of 9 settings across 3 domains** (`python experiments/domains.py`).
+That's **9 settings across 3 domains, and importance weighting won against doing nothing in every one.** Use it as the default. Add ATC when you care about catching shocks fast.
 
-Reproduce: `python experiments/robustness.py` (downloads about 2 GB of NYC TLC yellow-cab data on first run). Per-regime numbers: [`results/robustness_summary.csv`](results/robustness_summary.csv).
+`python experiments/robustness.py` and `python experiments/domains.py` reproduce it. Per-period numbers: [`results/robustness_summary.csv`](results/robustness_summary.csv).
 
-## Methods
+## How each estimator works
 
-| Estimator | Idea | Assumption |
-|---|---|---|
-| `ConstantBaseline` | Accuracy never changes (no monitoring) | Nothing ever shifts |
-| `CBPE` | Expected accuracy from calibrated confidence | Calibration holds under covariate shift |
-| `ATC` | Share of predictions above a confidence threshold learned on reference data ([Garg et al., ICLR 2022](https://arxiv.org/abs/2201.04234)) | Confidence ordering is stable |
-| `ImportanceWeighting` | Reweight labelled reference rows by a density ratio from a domain classifier | Covariate shift with overlapping support |
+| Estimator | The idea |
+|---|---|
+| `ConstantBaseline` | Assume accuracy never changes. This is what "no monitoring" means. |
+| `CBPE` | Calibrate the model's confidence on a labelled window, then average it on new traffic. |
+| `ATC` | Learn the confidence line that matches past accuracy, then count how many new predictions clear it ([Garg et al., ICLR 2022](https://arxiv.org/abs/2201.04234)). |
+| `ImportanceWeighting` | Learn how new traffic differs from the labelled window, then re-weight the old labels to match. |
 
-Drift signals for comparison: per-feature PSI and a domain-classifier AUC. The unit tests check each estimator on synthetic covariate shift where the true accuracy is known.
+Works for binary and multiclass models. Drift scores (PSI and a domain classifier) come along for comparison.
 
-## Quick start
+## Try it
 
 ```bash
 python -m venv .venv && .venv/Scripts/activate   # or: source .venv/bin/activate
@@ -78,60 +81,51 @@ pytest
 ```
 
 ```python
-from labellag import CBPE
+from labellag import ImportanceWeighting
 
-est = CBPE().fit(X_ref, y_ref, proba_ref)   # labelled reference window
-est.estimate(X_prod, proba_prod)           # unlabeled production window -> estimated accuracy
+est = ImportanceWeighting().fit(X_ref, y_ref, proba_ref)   # a labelled window
+est.estimate(X_live, proba_live)                           # this week's traffic, no labels
 ```
 
-Reproduce the backtest (downloads ~150 MB of public NYC TLC data on first run, CPU only, a few minutes):
+The taxi backtest downloads about 150 MB of public NYC data and runs on a laptop in a few minutes:
 
 ```bash
 python experiments/nyc_green_taxi/run_backtest.py
 python experiments/nyc_green_taxi/plot_results.py
 ```
 
-## On AWS: accuracy monitoring for under a cent per run
+## Run it on AWS for under a cent
 
-AWS has [closed SageMaker Model Monitor to new customers](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-availability-change.html), so new AWS accounts need another way to watch production models. `aws/` gives them one: a SageMaker Pipeline that **retrains only when the label-free estimated accuracy drops**:
+AWS has [closed SageMaker Model Monitor to new customers](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-availability-change.html). New accounts need another way to watch their models. Here's one: a SageMaker Pipeline that **retrains only when the estimated accuracy drops**.
 
 ```
 deploy.py execute  (on demand; optional monthly EventBridge schedule via deploy.py schedule)
   -> SageMaker Pipeline "labellag-monitor"
-       1. EstimateAccuracy   Processing, ml.t3.medium: latest unlabeled month -> estimates + CloudWatch metrics
-       2. AccuracyBelowThreshold   Condition on estimated accuracy (parameter, default 0.725)
-            if true -> 3. Retrain        Training, ml.m5.large, on the most recent labelled months
-                       4. RegisterModel  Model Registry, PendingManualApproval
+       1. EstimateAccuracy        Processing, ml.t3.medium: this month's unlabeled traffic -> estimates + CloudWatch metrics
+       2. AccuracyBelowThreshold  is the estimate under the line? (parameter, default 0.725)
+            if yes -> 3. Retrain        Training, ml.m5.large, on the latest labelled months
+                      4. RegisterModel  Model Registry, waits for a human to approve
   CloudWatch alarm on labellag/EstimatedAccuracy -> SNS
 ```
 
-- `aws/prepare_inputs.py` writes the labelled reference window, each production month **without labels** (features + model score only), and the latest labelled months for retraining.
-- `aws/job/monitor.py` and `aws/job/train.py` run in the stock scikit-learn container; no custom images.
-- `aws/deploy.py up` creates a private S3 bucket (job outputs expire after 180 days), a least-privilege IAM role, an SNS topic and the alarm. `pipeline` creates the pipeline and Model Registry group (it runs only when you call `execute`; `schedule` adds an optional monthly trigger, created disabled); `execute` runs it once and prints each step's billable time and cost; `cost` totals every job the project has run; `run` backfills all months in one job; `down` deletes everything.
+No custom containers. No endpoint, no notebook, nothing left running between runs.
 
 ```bash
 pip install boto3 "botocore[crt]"
 python aws/prepare_inputs.py
 cd aws
 python deploy.py up && python deploy.py pipeline
-python deploy.py execute
-python deploy.py down
+python deploy.py execute     # runs once and prints each step's time and cost
+python deploy.py cost        # totals every job so far
+python deploy.py down        # removes everything
 ```
-
-Nothing stays running between runs: no endpoint, no notebook, no monitoring schedule.
 
 | Run | Time | Cost |
 |---|---|---|
-| Pipeline run: EstimateAccuracy (`ml.t3.medium`) | 134 s | $0.0019 |
-| Pipeline run: Retrain (`ml.m5.large`, only when the condition fires) | 114 s | $0.0036 |
-| Full 30-month backfill (`ml.t3.medium`) | 513 s | $0.0071 |
+| EstimateAccuracy (`ml.t3.medium`) | 134 s | $0.0019 |
+| Retrain (`ml.m5.large`, only when the estimate drops) | 114 s | $0.0036 |
+| Backfill of all 30 months (`ml.t3.medium`) | 513 s | $0.0071 |
 
-On the December 2021 data the condition fired (estimated accuracy 71.4% < 72.5%), the retrained model scored 73.8% on held-out recent labels, and it was registered as `PendingManualApproval`.
+On December 2021 the estimate came in at 71.4%, under the 72.5% line. The pipeline retrained on the latest labelled months, the new model scored 73.8% on held-out recent labels, and it went into the Model Registry waiting for approval.
 
-## Roadmap
-
-- Infrastructure as code (CDK) for the bucket, roles, pipeline and schedule.
-- Regime-aware ensemble (ATC for sudden shocks, importance weighting for slow drift).
-- Regression support (direct loss estimation).
-
-Data: [NYC Taxi & Limousine Commission trip records](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page). License: MIT.
+Data: [NYC Taxi & Limousine Commission trip records](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page), UCI Bike Sharing, Elec2. License: MIT.
