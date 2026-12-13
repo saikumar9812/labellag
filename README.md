@@ -6,13 +6,28 @@ Most teams find out their model got worse a month late. The labels land, someone
 
 Drift alarms don't fix that. They tell you the data changed. They don't tell you whether accuracy dropped, and those are not the same thing. In my taxi backtest the drift alarm stayed red for 20 months while accuracy sat within a few points of normal.
 
-labellag estimates the accuracy number itself, from unlabeled traffic. When COVID hit, it caught the drop 46 days before the labels did.
+labellag estimates the accuracy number itself, from unlabeled traffic.
 
-![Estimated vs. actual accuracy](results/accuracy_vs_estimates.png)
+I trained an income model in California and shipped it to 15 other states. Assume nothing changed and you'd believe it's 82% accurate everywhere. In South Dakota it's really 71%. labellag got within 1.6 points on average, without a single label from the new state. On NYC taxi data, it caught a sudden accuracy drop 46 days before the labels did.
+
+![Census income model deployed in 15 states](results/census_states.png)
 
 Read the story: [Part 1, Drift alarms aren't accuracy alarms](https://medium.com/@saikumar98125/drift-alarms-arent-accuracy-alarms-9a3d1adc6eb3) and [Part 2, A SageMaker Model Monitor replacement that retrains only when it has to](https://medium.com/p/6c03c800cec0).
 
-## The test: 30 months of real traffic, COVID included
+## Ship it to a new state
+
+An income model (does this person earn over $50K?) trained on 2018 US census data from California, then deployed in 15 other states, from Massachusetts to South Dakota. In each state the estimators saw only the inputs and the model's scores.
+
+| | No monitoring | CBPE | Importance weighting | ATC |
+|---|---|---|---|---|
+| Average error, 15 states (points) | 4.4 | 2.6 | 2.0 | **1.6** |
+| States where it beat no monitoring | | 15 of 15 | 15 of 15 | 15 of 15 |
+
+Every estimator beat doing nothing in every state. The more a state differs from California, the more it matters: in Mississippi, West Virginia and South Dakota, "no monitoring" was off by 8 to 11 points.
+
+`python experiments/census_income.py` reproduces it. Per-state numbers: [`results/census_income_states.csv`](results/census_income_states.csv).
+
+## The test: 30 months of real traffic, through a demand collapse
 
 I trained a model to predict whether a NYC green-taxi ride tips at least 20%. Trained on January to March 2019, then left alone until December 2021. Every month the estimators saw only the features and the model's scores. The labels were used afterwards, to grade them.
 
@@ -21,8 +36,8 @@ Error against the real monthly accuracy, in percentage points. Lower is better.
 | Period | No monitoring | CBPE | ATC | Importance weighting |
 |---|---|---|---|---|
 | All 30 months | 4.0 | 1.4 | 1.8 | **1.3** |
-| Before COVID (Jul 2019 to Feb 2020) | 2.8 | 0.6 | **0.6** | 1.4 |
-| COVID shock (Mar to Jun 2020) | 6.6 | 3.8 | **0.9** | 2.9 |
+| Before the shock (Jul 2019 to Feb 2020) | 2.8 | 0.6 | **0.6** | 1.4 |
+| Spring 2020 demand collapse (Mar to Jun 2020) | 6.6 | 3.8 | **0.9** | 2.9 |
 | Recovery (Jul 2020 to Dec 2021) | 4.0 | 1.2 | 2.5 | **0.9** |
 
 Any estimator beats guessing. Over the full run, each one cut the error by 2 to 3 times.
@@ -30,6 +45,8 @@ Any estimator beats guessing. Over the full run, each one cut the error by 2 to 
 Each one also has a specialty. ATC nailed the collapse: in April 2020 it said 68.0%, the truth was 67.8%. Importance weighting tracked the long recovery within about a point. For slow, quiet drift, CBPE and ATC were sharpest at 0.6 points.
 
 And drift alarms? The drift score jumped to 0.88 in April 2020 and never came back below 0.72. Page on drift and you get paged for 20 months straight.
+
+![Estimated vs. actual accuracy, NYC taxi](results/accuracy_vs_estimates.png)
 
 Monthly numbers: [`results/backtest_nyc_green_taxi.csv`](results/backtest_nyc_green_taxi.csv).
 
@@ -41,7 +58,7 @@ Now the labelled view. If labels land 30 days after the month closes, the first 
 
 `python experiments/lead_time.py` reproduces it. Weekly numbers: [`results/lead_time_weekly.csv`](results/lead_time_weekly.csv).
 
-## Same result, nine different ways
+## Same result, 24 different ways
 
 One dataset proves little, so I kept going. Two taxi fleets with different riders (green cabs in the outer boroughs, yellow cabs in Manhattan and at the airports), three model families, and a 3-class task: 210 model-months.
 
@@ -57,7 +74,7 @@ One dataset proves little, so I kept going. Two taxi fleets with different rider
 
 Then I left taxis behind: hourly bike-sharing demand in Washington DC and half-hourly electricity prices in New South Wales. Importance weighting beat "no monitoring" there too, 3.5 vs 3.7 and 6.4 vs 6.5 points.
 
-That's **9 settings across 3 domains, and importance weighting won against doing nothing in every one.** Use it as the default. Add ATC when you care about catching shocks fast.
+Add the 15 census states and that's **24 settings across 4 domains: taxis, census income, bike sharing and electricity. Importance weighting beat doing nothing in every one.** Use it as the default. Add ATC when you care about catching shocks fast.
 
 `python experiments/robustness.py` and `python experiments/domains.py` reproduce it. Per-period numbers: [`results/robustness_summary.csv`](results/robustness_summary.csv).
 
@@ -127,4 +144,4 @@ python deploy.py down        # removes everything
 
 On December 2021 the estimate came in at 71.4%, under the 72.5% line. The pipeline retrained on the latest labelled months, the new model scored 73.8% on held-out recent labels, and it went into the Model Registry waiting for approval.
 
-Data: [NYC Taxi & Limousine Commission trip records](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page), UCI Bike Sharing, Elec2. License: MIT.
+Data: [NYC Taxi & Limousine Commission trip records](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page), US Census ACS via [Folktables](https://github.com/socialfoundations/folktables), UCI Bike Sharing, Elec2. License: MIT.

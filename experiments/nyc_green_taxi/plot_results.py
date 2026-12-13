@@ -19,8 +19,8 @@ SERIES = [
     ("importance", "Importance weighting", "#00b894", "-"),
 ]
 REGIMES = {
-    "Pre-COVID (Jul 2019 – Feb 2020)": ("2019-07", "2020-02"),
-    "COVID shock (Mar – Jun 2020)": ("2020-03", "2020-06"),
+    "Before the 2020 shock (Jul 2019 – Feb 2020)": ("2019-07", "2020-02"),
+    "Spring 2020 demand collapse (Mar – Jun 2020)": ("2020-03", "2020-06"),
     "Recovery (Jul 2020 – Dec 2021)": ("2020-07", "2021-12"),
 }
 
@@ -90,7 +90,7 @@ def main() -> None:
             va="center", fontsize=9, color=INK, arrowprops={"arrowstyle": "-", "color": "#bdbdbd", "lw": 0.8},
         )
     top.set_ylabel("Accuracy (%)", color=MUTED, fontsize=10)
-    top.text(shock[0], top.get_ylim()[1], " COVID-19 shock", va="top", fontsize=9, color=MUTED)
+    top.text(shock[0], top.get_ylim()[1], " Spring 2020 demand collapse", va="top", fontsize=9, color=MUTED)
     top.legend(loc="lower left", bbox_to_anchor=(0, 1.0), frameon=False, fontsize=9, ncol=3)
     top.set_title(
         "Estimated vs. actual accuracy of a NYC green-taxi tip model, month by month\n"

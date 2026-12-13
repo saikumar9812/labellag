@@ -21,7 +21,7 @@ from labellag.drift import domain_classifier_auc  # noqa: E402
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 TRAIN, REFERENCE, PRODUCTION = periods("2019-01", "2019-03"), periods("2019-04", "2019-06"), periods("2019-07", "2021-12")
 ROWS = 30000
-REGIMES = {"all": ("2019-07", "2021-12"), "pre_covid": ("2019-07", "2020-02"), "covid_shock": ("2020-03", "2020-06"), "recovery": ("2020-07", "2021-12")}
+REGIMES = {"all": ("2019-07", "2021-12"), "before_shock": ("2019-07", "2020-02"), "shock_2020": ("2020-03", "2020-06"), "recovery": ("2020-07", "2021-12")}
 MODELS = {
     "gradient_boosting": lambda: HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, random_state=0),
     "logistic_regression": lambda: make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression(max_iter=2000)),
