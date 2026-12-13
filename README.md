@@ -12,7 +12,7 @@ I trained an income model in California and shipped it to 15 other states. Assum
 
 ![Census income model deployed in 15 states](results/census_states.png)
 
-Read the story: [Part 1, Drift alarms aren't accuracy alarms](https://medium.com/@saikumar98125/drift-alarms-arent-accuracy-alarms-9a3d1adc6eb3) and [Part 2, A SageMaker Model Monitor replacement that retrains only when it has to](https://medium.com/p/6c03c800cec0).
+Read the story: [Part 1, Drift alarms aren't accuracy alarms](https://medium.com/@saikumar98125/drift-alarms-arent-accuracy-alarms-9a3d1adc6eb3) and [Part 2, A SageMaker Model Monitor replacement that retrains only when it has to](https://medium.com/@saikumar98125/a-sagemaker-model-monitor-replacement-that-retrains-only-when-it-has-to-29d00f30db68).
 
 ## Ship it to a new state
 
