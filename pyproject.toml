@@ -12,7 +12,7 @@ license = "MIT"
 dependencies = ["numpy>=1.26", "pandas>=2.1", "scikit-learn>=1.4"]
 
 [project.optional-dependencies]
-experiments = ["pyarrow>=15", "matplotlib>=3.8"]
+experiments = ["pyarrow>=15", "matplotlib>=3.8", "folktables>=0.0.12", "openpyxl>=3.1"]
 dev = ["pytest>=8"]
 
 [tool.setuptools.packages.find]
