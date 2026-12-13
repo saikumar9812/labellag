@@ -243,8 +243,8 @@ def down() -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Deploy, run or tear down the labellag SageMaker monitor")
-    parser.add_argument("command", choices=["up", "run", "pipeline", "execute", "cost", "down"])
+    parser.add_argument("command", choices=["up", "run", "pipeline", "schedule", "execute", "cost", "down"])
     import pipeline as pl
 
-    commands = {"up": up, "run": run, "cost": cost, "down": lambda: (pl.teardown(), down()), "pipeline": pl.upsert, "execute": pl.execute}
+    commands = {"up": up, "run": run, "cost": cost, "down": lambda: (pl.teardown(), down()), "pipeline": pl.upsert, "schedule": pl.schedule, "execute": pl.execute}
     commands[parser.parse_args().command]()

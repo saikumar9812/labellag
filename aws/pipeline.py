@@ -105,9 +105,12 @@ def upsert() -> None:
         if "already exists" not in str(e):
             raise
         d.sm.update_pipeline(PipelineName=PIPELINE, PipelineDefinition=body, RoleArn=role_arn)
-    pipeline_arn = d.sm.describe_pipeline(PipelineName=PIPELINE)["PipelineArn"]
-    _schedule(pipeline_arn)
-    print(f"pipeline {PIPELINE}, model package group {GROUP}, schedule {SCHEDULE} (1st of each month, 06:00 UTC; created disabled, enable it when going live)")
+    print(f"pipeline {PIPELINE} and model package group {GROUP}; runs only when you call execute (or add a schedule with: deploy.py schedule)")
+
+
+def schedule() -> None:
+    _schedule(d.sm.describe_pipeline(PipelineName=PIPELINE)["PipelineArn"])
+    print(f"schedule {SCHEDULE} created DISABLED (1st of each month, 06:00 UTC); enable it in EventBridge Scheduler when going live")
 
 
 def _schedule(pipeline_arn: str) -> None:

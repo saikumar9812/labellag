@@ -96,7 +96,7 @@ python experiments/nyc_green_taxi/plot_results.py
 SageMaker Model Monitor is [no longer open to new customers](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-availability-change.html). `aws/` replaces it with a SageMaker Pipeline that **retrains only when the label-free estimated accuracy drops**:
 
 ```
-EventBridge Scheduler (1st of each month)
+deploy.py execute  (on demand; optional monthly EventBridge schedule via deploy.py schedule)
   -> SageMaker Pipeline "labellag-monitor"
        1. EstimateAccuracy   Processing, ml.t3.medium: latest unlabeled month -> estimates + CloudWatch metrics
        2. AccuracyBelowThreshold   Condition on estimated accuracy (parameter, default 0.725)
@@ -107,7 +107,7 @@ EventBridge Scheduler (1st of each month)
 
 - `aws/prepare_inputs.py` writes the labelled reference window, each production month **without labels** (features + model score only), and the latest labelled months for retraining.
 - `aws/job/monitor.py` and `aws/job/train.py` run in the stock scikit-learn container; no custom images.
-- `aws/deploy.py up` creates a private S3 bucket (job outputs expire after 180 days), a least-privilege IAM role, an SNS topic and the alarm. `pipeline` creates the pipeline, Model Registry group and a monthly schedule (created disabled, so nothing runs until you switch it on); `execute` runs it once and prints each step's billable time and cost (prices fetched live from the AWS Price List API; processing time is counted from job creation, so the figure is an upper bound); `cost` totals every job the project has run; `run` backfills all months in one job; `down` deletes everything.
+- `aws/deploy.py up` creates a private S3 bucket (job outputs expire after 180 days), a least-privilege IAM role, an SNS topic and the alarm. `pipeline` creates the pipeline and Model Registry group (it runs only when you call `execute`; `schedule` adds an optional monthly trigger, created disabled); `execute` runs it once and prints each step's billable time and cost (prices fetched live from the AWS Price List API; processing time is counted from job creation, so the figure is an upper bound); `cost` totals every job the project has run; `run` backfills all months in one job; `down` deletes everything.
 
 ```bash
 pip install boto3 "botocore[crt]"
