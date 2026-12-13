@@ -14,6 +14,17 @@ I trained an income model in California and shipped it to 15 other states. Assum
 
 Read the story: [Part 1, Drift alarms aren't accuracy alarms](https://medium.com/@saikumar98125/drift-alarms-arent-accuracy-alarms-9a3d1adc6eb3) and [Part 2, A SageMaker Model Monitor replacement that retrains only when it has to](https://medium.com/@saikumar98125/a-sagemaker-model-monitor-replacement-that-retrains-only-when-it-has-to-29d00f30db68).
 
+## Why I built it
+
+The question keeps coming up wherever ML runs in production:
+
+- r/MachineLearning: [Data drift is not a good indicator of model performance](https://www.reddit.com/r/MachineLearning/comments/13xf9h8/d_data_drift_is_not_a_good_indicator_of_model/)
+- r/mlops: [Model Performance in Production](https://www.reddit.com/r/mlops/comments/15z3bfo/model_performance_in_production/)
+- r/mlops: [Your model is failing and your dashboards look fine](https://www.reddit.com/r/mlops/comments/1wntjzy/your_model_is_failing_and_your_dashboards_look/)
+- AWS: [SageMaker Model Monitor is no longer open to new customers](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-availability-change.html)
+
+labellag is my answer: measure the accuracy you care about, not just the drift, and do it before the labels show up.
+
 ## Ship it to a new state
 
 An income model (does this person earn over $50K?) trained on 2018 US census data from California, then deployed in 15 other states, from Massachusetts to South Dakota. In each state the estimators saw only the inputs and the model's scores.
