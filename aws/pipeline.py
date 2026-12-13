@@ -107,7 +107,7 @@ def upsert() -> None:
         d.sm.update_pipeline(PipelineName=PIPELINE, PipelineDefinition=body, RoleArn=role_arn)
     pipeline_arn = d.sm.describe_pipeline(PipelineName=PIPELINE)["PipelineArn"]
     _schedule(pipeline_arn)
-    print(f"pipeline {PIPELINE}, model package group {GROUP}, schedule {SCHEDULE} (1st of each month, 06:00 UTC)")
+    print(f"pipeline {PIPELINE}, model package group {GROUP}, schedule {SCHEDULE} (1st of each month, 06:00 UTC; created disabled, enable it when going live)")
 
 
 def _schedule(pipeline_arn: str) -> None:
@@ -119,7 +119,7 @@ def _schedule(pipeline_arn: str) -> None:
         d.iam.put_role_policy(RoleName=SCHEDULER_ROLE, PolicyName="start-pipeline", PolicyDocument=json.dumps({"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "sagemaker:StartPipelineExecution", "Resource": pipeline_arn}]}))
         time.sleep(10)
     target = {"Arn": "arn:aws:scheduler:::aws-sdk:sagemaker:startPipelineExecution", "RoleArn": role_arn, "Input": json.dumps({"PipelineName": PIPELINE, "ClientRequestToken": "<aws.scheduler.execution-id>"})}
-    args = {"Name": SCHEDULE, "ScheduleExpression": "cron(0 6 1 * ? *)", "FlexibleTimeWindow": {"Mode": "OFF"}, "Target": target, "State": "ENABLED"}
+    args = {"Name": SCHEDULE, "ScheduleExpression": "cron(0 6 1 * ? *)", "FlexibleTimeWindow": {"Mode": "OFF"}, "Target": target, "State": "DISABLED"}
     try:
         scheduler.create_schedule(**args)
     except scheduler.exceptions.ConflictException:
