@@ -64,25 +64,44 @@ python experiments/nyc_green_taxi/plot_results.py
 
 ## On AWS: a pennies-per-month replacement for Model Monitor
 
-SageMaker Model Monitor is [no longer open to new customers](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-availability-change.html). `aws/` runs `labellag` as a plain SageMaker Processing job instead:
+SageMaker Model Monitor is [no longer open to new customers](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-availability-change.html). `aws/` replaces it with a SageMaker Pipeline that **retrains only when the label-free estimated accuracy drops**:
 
-- `aws/prepare_inputs.py` writes the labelled reference window and each production month **without labels** (features + model score only).
-- `aws/job/monitor.py` runs in the stock scikit-learn container on `ml.t3.medium` ($0.05/hour), writes `estimates.json`, and publishes `labellag/EstimatedAccuracy` (per estimator) and `labellag/DriftDomainAUC` to CloudWatch.
-- `aws/deploy.py up` creates a private S3 bucket (30-day expiry), a least-privilege IAM role, an SNS topic and a CloudWatch alarm on estimated accuracy. `run` starts one job and prints its cost; `down` deletes everything.
+```
+EventBridge Scheduler (1st of each month)
+  -> SageMaker Pipeline "labellag-monitor"
+       1. EstimateAccuracy   Processing, ml.t3.medium: latest unlabeled month -> estimates + CloudWatch metrics
+       2. AccuracyBelowThreshold   Condition on estimated accuracy (parameter, default 0.725)
+            if true -> 3. Retrain        Training, ml.m5.large, on the most recent labelled months
+                       4. RegisterModel  Model Registry, PendingManualApproval
+  CloudWatch alarm on labellag/EstimatedAccuracy -> SNS
+```
+
+- `aws/prepare_inputs.py` writes the labelled reference window, each production month **without labels** (features + model score only), and the latest labelled months for retraining.
+- `aws/job/monitor.py` and `aws/job/train.py` run in the stock scikit-learn container; no custom images.
+- `aws/deploy.py up` creates a private S3 bucket (job outputs expire after 180 days), a least-privilege IAM role, an SNS topic and the alarm. `pipeline` creates the pipeline, Model Registry group and schedule; `execute` runs it once and prints each step's billable time and cost (prices fetched live from the AWS Price List API; processing time is counted from job creation, so the figure is an upper bound); `cost` totals every job the project has run; `run` backfills all months in one job; `down` deletes everything.
 
 ```bash
 pip install boto3 "botocore[crt]"
 python aws/prepare_inputs.py
-python aws/deploy.py up
-python aws/deploy.py run
-python aws/deploy.py down
+cd aws
+python deploy.py up && python deploy.py pipeline
+python deploy.py execute
+python deploy.py down
 ```
 
-Nothing stays running between jobs: no endpoint, no notebook, no monitoring schedule.
+Nothing stays running between runs: no endpoint, no notebook, no monitoring schedule.
+
+| Run | Billed | Cost |
+|---|---|---|
+| Monthly pipeline: EstimateAccuracy (`ml.t3.medium`) | 134 s | $0.0019 |
+| Monthly pipeline: Retrain (`ml.m5.large`, only when the condition fires) | 114 s | $0.0036 |
+| Full 30-month backfill (`ml.t3.medium`) | <= 513 s | <= $0.0071 |
+
+On the December 2021 data the condition fired (estimated accuracy 71.4% < 72.5%), the retrained model scored 73.8% on held-out recent labels, and it was registered as `PendingManualApproval`.
 
 ## Roadmap
 
-- EventBridge Scheduler trigger for the monthly job, and retraining only when *estimated accuracy* drops.
+- Infrastructure as code (CDK) for the bucket, roles, pipeline and schedule.
 - Regime-aware ensemble (ATC for sudden shocks, importance weighting for slow drift).
 - Regression support (direct loss estimation).
 

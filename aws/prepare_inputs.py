@@ -12,6 +12,7 @@ from data import load_month  # noqa: E402
 from run_backtest import PRODUCTION, REFERENCE, ROWS_PER_MONTH, TRAIN, stack  # noqa: E402
 
 OUT = ROOT / "build" / "aws_inputs"
+LABELLED_RECENT = ["2021-07", "2021-08", "2021-09"]
 
 
 def main() -> None:
@@ -27,6 +28,9 @@ def main() -> None:
     for month in PRODUCTION:
         X, _ = load_month(month, max_rows=ROWS_PER_MONTH)
         X.assign(proba=model.predict_proba(X)[:, 1]).to_csv(OUT / "production" / f"{month}.csv.gz", index=False)
+    (OUTPUT_RETRAIN := OUT / "retrain").mkdir(parents=True, exist_ok=True)
+    recent = [load_month(m, max_rows=ROWS_PER_MONTH) for m in LABELLED_RECENT]
+    pd.concat([X.assign(label=y) for X, y in recent]).to_csv(OUTPUT_RETRAIN / "train.csv.gz", index=False)
     size_mb = sum(p.stat().st_size for p in OUT.rglob("*.csv.gz")) / 1e6
     print(f"wrote {len(PRODUCTION)} unlabeled production months + reference to {OUT} ({size_mb:.1f} MB)")
 
