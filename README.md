@@ -21,9 +21,9 @@ Mean absolute error vs. actual monthly accuracy, in percentage points (lower is 
 
 What the backtest shows:
 
-- **Every label-free estimator beats doing nothing by ~3x** over the full period.
-- **No single method wins every regime.** ATC tracked the COVID collapse almost exactly (April 2020: estimated 68.0%, actual 67.8%) but stayed too pessimistic through the recovery. CBPE and importance weighting were best during slow drift but under-reacted to the shock, when tipping behaviour itself changed and calibration no longer held.
-- **Drift alarms are not accuracy alarms.** The domain-classifier AUC jumped to 0.88 in April 2020 and stayed above 0.72 through 2021, while accuracy was back within ~3 points of its reference. A team paging on drift would have been paged for 20 months.
+- **Every label-free estimator beats doing nothing by 2-3x** over the full period.
+- **No single method wins every regime.** ATC tracked the COVID collapse almost exactly (April 2020: estimated 68.0%, actual 67.8%) but stayed 1-4 points too pessimistic through the recovery. CBPE and importance weighting were best during slow drift but under-reacted to the shock, when tipping behaviour itself changed and calibration no longer held.
+- **Drift alarms are not accuracy alarms.** The domain-classifier AUC jumped to 0.88 in April 2020 and stayed above 0.72 through 2021, while accuracy was back within a few points of its reference. A team paging on drift would have been paged for 20 months.
 
 Full monthly numbers: [`results/backtest_nyc_green_taxi.csv`](results/backtest_nyc_green_taxi.csv).
 
