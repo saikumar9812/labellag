@@ -6,13 +6,18 @@ from sklearn.isotonic import IsotonicRegression
 from sklearn.model_selection import cross_val_predict
 
 
+def _predict(proba: np.ndarray, threshold: float) -> np.ndarray:
+    proba = np.asarray(proba)
+    return proba.argmax(1) if proba.ndim == 2 else (proba >= threshold).astype(int)
+
+
 def _correct(proba: np.ndarray, y: np.ndarray, threshold: float) -> np.ndarray:
-    return ((np.asarray(proba) >= threshold).astype(int) == np.asarray(y)).astype(float)
+    return (_predict(proba, threshold) == np.asarray(y)).astype(float)
 
 
 def _confidence(proba: np.ndarray) -> np.ndarray:
     proba = np.asarray(proba)
-    return np.maximum(proba, 1.0 - proba)
+    return proba.max(1) if proba.ndim == 2 else np.maximum(proba, 1.0 - proba)
 
 
 class ConstantBaseline:
@@ -36,14 +41,21 @@ class CBPE:
         self.threshold = threshold
 
     def fit(self, X_ref, y_ref, proba_ref) -> "CBPE":
+        proba_ref = np.asarray(proba_ref)
+        self.multiclass_ = proba_ref.ndim == 2
         self.calibrator_ = IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds="clip")
-        self.calibrator_.fit(np.asarray(proba_ref), np.asarray(y_ref))
+        if self.multiclass_:
+            self.calibrator_.fit(_confidence(proba_ref), _correct(proba_ref, y_ref, self.threshold))
+        else:
+            self.calibrator_.fit(proba_ref, np.asarray(y_ref))
         return self
 
     def estimate(self, X_cur, proba_cur) -> float:
-        p = self.calibrator_.predict(np.asarray(proba_cur))
-        predicted_positive = np.asarray(proba_cur) >= self.threshold
-        return float(np.mean(np.where(predicted_positive, p, 1.0 - p)))
+        proba_cur = np.asarray(proba_cur)
+        if self.multiclass_:
+            return float(np.mean(self.calibrator_.predict(_confidence(proba_cur))))
+        p = self.calibrator_.predict(proba_cur)
+        return float(np.mean(np.where(proba_cur >= self.threshold, p, 1.0 - p)))
 
 
 class ATC:
@@ -88,7 +100,7 @@ class ImportanceWeighting:
         self.correct_ref_ = _correct(np.asarray(proba_ref)[idx], np.asarray(y_ref)[idx], self.threshold)
         return self
 
-    def estimate(self, X_cur, proba_cur) -> float:
+    def density_weights(self, X_cur) -> np.ndarray:
         rng = np.random.default_rng(self.random_state)
         X_cur = np.asarray(X_cur, dtype=float)
         X_cur = X_cur[self._subsample(rng, len(X_cur))]
@@ -98,5 +110,10 @@ class ImportanceWeighting:
         clf = HistGradientBoostingClassifier(max_iter=200, learning_rate=0.1, random_state=self.random_state)
         p = cross_val_predict(clf, X, domain, cv=5, method="predict_proba")[:n_ref, 1]
         p = np.clip(p, 1e-4, 1 - 1e-4)
-        w = np.clip(p / (1.0 - p) * (n_ref / n_cur), 0.0, self.clip)
-        return float(np.sum(w * self.correct_ref_) / np.sum(w))
+        return np.clip(p / (1.0 - p) * (n_ref / n_cur), 0.0, self.clip)
+
+    def estimate_from_weights(self, weights: np.ndarray) -> float:
+        return float(np.sum(weights * self.correct_ref_) / np.sum(weights))
+
+    def estimate(self, X_cur, proba_cur) -> float:
+        return self.estimate_from_weights(self.density_weights(X_cur))
