@@ -10,7 +10,7 @@ labellag estimates the accuracy number itself, from unlabeled traffic. When COVI
 
 ![Estimated vs. actual accuracy](results/accuracy_vs_estimates.png)
 
-Read the story: [Part 1, Drift alarms aren't accuracy alarms](https://medium.com/@saikumar98125/drift-alarms-arent-accuracy-alarms-9a3d1adc6eb3) and [Part 2, A SageMaker Model Monitor replacement for under a cent a run](https://medium.com/@saikumar98125/a-sagemaker-model-monitor-replacement-for-under-a-cent-a-run-6c03c800cec0).
+Read the story: [Part 1, Drift alarms aren't accuracy alarms](https://medium.com/@saikumar98125/drift-alarms-arent-accuracy-alarms-9a3d1adc6eb3) and [Part 2, A SageMaker Model Monitor replacement that retrains only when it has to](https://medium.com/p/6c03c800cec0).
 
 ## The test: 30 months of real traffic, COVID included
 
@@ -94,7 +94,7 @@ python experiments/nyc_green_taxi/run_backtest.py
 python experiments/nyc_green_taxi/plot_results.py
 ```
 
-## Run it on AWS for under a cent
+## Run it on AWS
 
 AWS has [closed SageMaker Model Monitor to new customers](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-availability-change.html). New accounts need another way to watch their models. Here's one: a SageMaker Pipeline that **retrains only when the estimated accuracy drops**.
 
@@ -115,16 +115,15 @@ pip install boto3 "botocore[crt]"
 python aws/prepare_inputs.py
 cd aws
 python deploy.py up && python deploy.py pipeline
-python deploy.py execute     # runs once and prints each step's time and cost
-python deploy.py cost        # totals every job so far
+python deploy.py execute     # runs the pipeline once
 python deploy.py down        # removes everything
 ```
 
-| Run | Time | Cost |
-|---|---|---|
-| EstimateAccuracy (`ml.t3.medium`) | 134 s | $0.0019 |
-| Retrain (`ml.m5.large`, only when the estimate drops) | 114 s | $0.0036 |
-| Backfill of all 30 months (`ml.t3.medium`) | 513 s | $0.0071 |
+| Step | Time |
+|---|---|
+| EstimateAccuracy (`ml.t3.medium`) | 134 s |
+| Retrain (`ml.m5.large`, only when the estimate drops) | 114 s |
+| Backfill of all 30 months in one job (`ml.t3.medium`) | 513 s |
 
 On December 2021 the estimate came in at 71.4%, under the 72.5% line. The pipeline retrained on the latest labelled months, the new model scored 73.8% on held-out recent labels, and it went into the Model Registry waiting for approval.
 
