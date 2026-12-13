@@ -6,7 +6,7 @@ Ground truth often shows up weeks or months after a prediction (tips, chargeback
 
 ![Estimated vs. actual accuracy](results/accuracy_vs_estimates.png)
 
-Write-up: [Drift alarms aren't accuracy alarms](https://medium.com/@saikumar98125/drift-alarms-arent-accuracy-alarms-9a3d1adc6eb3) (Medium).
+Write-ups on Medium: [Part 1, Drift alarms aren't accuracy alarms](https://medium.com/@saikumar98125/drift-alarms-arent-accuracy-alarms-9a3d1adc6eb3) · [Part 2, A SageMaker Model Monitor replacement for under a cent a run](https://medium.com/@saikumar98125/a-sagemaker-model-monitor-replacement-for-under-a-cent-a-run-6c03c800cec0).
 
 ## Results: 30 months of real drift, including COVID-19
 
