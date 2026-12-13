@@ -6,6 +6,8 @@ Ground truth often shows up weeks or months after a prediction (tips, chargeback
 
 ![Estimated vs. actual accuracy](results/accuracy_vs_estimates.png)
 
+Write-up: [Drift alarms aren't accuracy alarms](https://medium.com/@saikumar98125/drift-alarms-arent-accuracy-alarms-9a3d1adc6eb3) (Medium).
+
 ## Results: 30 months of real drift, including COVID-19
 
 A gradient-boosted classifier predicts whether a NYC green-taxi card payment tips at least 20%. It is trained on Jan–Mar 2019, calibrated on Apr–Jun 2019, then left alone from Jul 2019 to Dec 2021. Each month, the estimators see only that month's features and model scores; the labels are used afterwards to grade them.
