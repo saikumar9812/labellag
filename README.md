@@ -91,9 +91,9 @@ python experiments/nyc_green_taxi/run_backtest.py
 python experiments/nyc_green_taxi/plot_results.py
 ```
 
-## On AWS: a pennies-per-month replacement for Model Monitor
+## On AWS: accuracy monitoring for under a cent per run
 
-SageMaker Model Monitor is [no longer open to new customers](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-availability-change.html). `aws/` replaces it with a SageMaker Pipeline that **retrains only when the label-free estimated accuracy drops**:
+AWS has [closed SageMaker Model Monitor to new customers](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-availability-change.html), so new AWS accounts need another way to watch production models. `aws/` gives them one: a SageMaker Pipeline that **retrains only when the label-free estimated accuracy drops**:
 
 ```
 deploy.py execute  (on demand; optional monthly EventBridge schedule via deploy.py schedule)
@@ -120,11 +120,11 @@ python deploy.py down
 
 Nothing stays running between runs: no endpoint, no notebook, no monitoring schedule.
 
-| Run | Billed | Cost |
+| Run | Time | Cost |
 |---|---|---|
-| Monthly pipeline: EstimateAccuracy (`ml.t3.medium`) | 134 s | $0.0019 |
-| Monthly pipeline: Retrain (`ml.m5.large`, only when the condition fires) | 114 s | $0.0036 |
-| Full 30-month backfill (`ml.t3.medium`) | <= 513 s | <= $0.0071 |
+| Pipeline run: EstimateAccuracy (`ml.t3.medium`) | 134 s | $0.0019 |
+| Pipeline run: Retrain (`ml.m5.large`, only when the condition fires) | 114 s | $0.0036 |
+| Full 30-month backfill (`ml.t3.medium`) | 513 s | $0.0071 |
 
 On the December 2021 data the condition fired (estimated accuracy 71.4% < 72.5%), the retrained model scored 73.8% on held-out recent labels, and it was registered as `PendingManualApproval`.
 
