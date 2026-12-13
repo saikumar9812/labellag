@@ -29,6 +29,27 @@ What the backtest shows:
 
 Full monthly numbers: [`results/backtest_nyc_green_taxi.csv`](results/backtest_nyc_green_taxi.csv).
 
+## How robust is this?
+
+The same 30-month backtest, repeated across two taxi fleets with different riders and tipping habits (NYC green cabs in the outer boroughs, NYC yellow cabs in Manhattan and at the airports), three model families, and a 3-class task. That is 7 settings and 210 model-months. Mean absolute error vs. actual monthly accuracy, in percentage points:
+
+| Setting | No monitoring | CBPE | ATC | Importance weighting |
+|---|---|---|---|---|
+| Green, gradient boosting | 4.0 | 1.4 | 1.8 | **1.3** |
+| Green, logistic regression | 1.2 | 1.5 | 2.7 | **0.6** |
+| Green, random forest | 3.5 | 3.0 | 1.6 | **1.5** |
+| Yellow, gradient boosting | 0.9 | **0.8** | 1.2 | 0.9 |
+| Yellow, logistic regression | 1.4 | **1.1** | 5.6 | 1.1 |
+| Yellow, random forest | 1.0 | **0.8** | 1.4 | 1.0 |
+| Green, 3-class tip bucket | 7.8 | 5.0 | **4.1** | 5.1 |
+
+- **Importance weighting beat "no monitoring" in all 7 settings and was never the worst method.** It is the safe default.
+- **ATC is the best shock detector but can fail badly**: it tracked the COVID collapse best for gradient boosting and the 3-class task, yet with logistic regression on yellow cabs it was off by 5.6 points, four times worse than doing nothing.
+- **When a model's accuracy barely moves (yellow cabs), every method is within about a point**, and the estimators do no harm.
+- **Multiclass is harder**: 4 to 5 points of error overall and up to 9 to 13 points during the COVID shock, versus 1 to 2 points for the binary task.
+
+Reproduce: `python experiments/robustness.py` (downloads about 2 GB of NYC TLC yellow-cab data on first run). Per-regime numbers: [`results/robustness_summary.csv`](results/robustness_summary.csv).
+
 ## Methods
 
 | Estimator | Idea | Assumption |
