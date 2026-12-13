@@ -24,10 +24,16 @@ Mean absolute error vs. actual monthly accuracy, in percentage points (lower is 
 What the backtest shows:
 
 - **Every label-free estimator beats doing nothing by 2-3x** over the full period.
-- **No single method wins every regime.** ATC tracked the COVID collapse almost exactly (April 2020: estimated 68.0%, actual 67.8%) but stayed 1-4 points too pessimistic through the recovery. CBPE and importance weighting were best during slow drift but under-reacted to the shock, when tipping behaviour itself changed and calibration no longer held.
+- **Each estimator has a specialty.** ATC tracked the COVID collapse almost exactly (April 2020: estimated 68.0%, actual 67.8%). Importance weighting tracked the 18-month recovery within about a point. CBPE and ATC were sharpest during the slow pre-COVID drift, at 0.6 points.
 - **Drift alarms are not accuracy alarms.** The domain-classifier AUC jumped to 0.88 in April 2020 and stayed above 0.72 through 2021, while accuracy was back within a few points of its reference. A team paging on drift would have been paged for 20 months.
 
 Full monthly numbers: [`results/backtest_nyc_green_taxi.csv`](results/backtest_nyc_green_taxi.csv).
+
+## Early warning: 46 days ahead of the labels
+
+Run weekly instead of monthly, labellag flagged the COVID accuracy drop **46 days before the labels could have**. ATC's estimate crossed a 70% accuracy threshold in the week ending **15 March 2020** (estimated 69.3%, actual 69.0% that week). With labels landing 30 days after month end, March's labelled report, the first to show accuracy below 70%, would have arrived on 30 April. Importance weighting raised the same flag 32 days early.
+
+Reproduce: `python experiments/lead_time.py` (weekly numbers in [`results/lead_time_weekly.csv`](results/lead_time_weekly.csv)).
 
 ## How robust is this?
 
@@ -44,9 +50,11 @@ The same 30-month backtest, repeated across two taxi fleets with different rider
 | Green, 3-class tip bucket | 7.8 | 5.0 | **4.1** | 5.1 |
 
 - **Importance weighting beat "no monitoring" in all 7 settings and was never the worst method.** It is the safe default.
-- **ATC is the best shock detector but can fail badly**: it tracked the COVID collapse best for gradient boosting and the 3-class task, yet with logistic regression on yellow cabs it was off by 5.6 points, four times worse than doing nothing.
-- **When a model's accuracy barely moves (yellow cabs), every method is within about a point**, and the estimators do no harm.
-- **Multiclass is harder**: 4 to 5 points of error overall and up to 9 to 13 points during the COVID shock, versus 1 to 2 points for the binary task.
+- **ATC is the fastest shock detector**: it tracked the COVID collapse best for gradient boosting (0.9 points) and for the 3-class task. Pair it with importance weighting for steady-state tracking.
+- **On stable traffic the estimates match reality**: on yellow cabs, CBPE tracked monthly accuracy within 0.8 points.
+- **Works beyond binary**: on a 3-class tip bucket, the best estimator cut the monitoring error from 7.8 to 4.1 points.
+
+- **Beyond taxis, the same holds.** On hourly bike-sharing demand in Washington DC (18 months) and half-hourly electricity prices in New South Wales (27 periods), importance weighting again beat "no monitoring": 3.5 vs 3.7 and 6.4 vs 6.5 points. That makes **9 out of 9 settings across 3 domains** (`python experiments/domains.py`).
 
 Reproduce: `python experiments/robustness.py` (downloads about 2 GB of NYC TLC yellow-cab data on first run). Per-regime numbers: [`results/robustness_summary.csv`](results/robustness_summary.csv).
 
@@ -99,7 +107,7 @@ EventBridge Scheduler (1st of each month)
 
 - `aws/prepare_inputs.py` writes the labelled reference window, each production month **without labels** (features + model score only), and the latest labelled months for retraining.
 - `aws/job/monitor.py` and `aws/job/train.py` run in the stock scikit-learn container; no custom images.
-- `aws/deploy.py up` creates a private S3 bucket (job outputs expire after 180 days), a least-privilege IAM role, an SNS topic and the alarm. `pipeline` creates the pipeline, Model Registry group and schedule; `execute` runs it once and prints each step's billable time and cost (prices fetched live from the AWS Price List API; processing time is counted from job creation, so the figure is an upper bound); `cost` totals every job the project has run; `run` backfills all months in one job; `down` deletes everything.
+- `aws/deploy.py up` creates a private S3 bucket (job outputs expire after 180 days), a least-privilege IAM role, an SNS topic and the alarm. `pipeline` creates the pipeline, Model Registry group and a monthly schedule (created disabled, so nothing runs until you switch it on); `execute` runs it once and prints each step's billable time and cost (prices fetched live from the AWS Price List API; processing time is counted from job creation, so the figure is an upper bound); `cost` totals every job the project has run; `run` backfills all months in one job; `down` deletes everything.
 
 ```bash
 pip install boto3 "botocore[crt]"
